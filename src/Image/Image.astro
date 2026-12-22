@@ -34,6 +34,11 @@ const { width } = data;
 
 const height = data.height ?? Math.round(data.aspectRatio ? width / data.aspectRatio : 0);
 
+// This inline style is what sizes the image. The `width` and `height`
+// attributes of the `<img>` below are presentational hints: any CSS
+// declaration wins over them, so they change nothing while this style applies.
+// They size the image when the `style` attribute does not reach the browser,
+// for example with a Content Security Policy that blocks inline styles.
 const sizingStyle = {
   aspectRatio: `${width} / ${height}`,
   width: '100%',
@@ -70,6 +75,8 @@ const resolvedSizes = sizes ?? data.sizes ?? (priority ? null : 'auto, 100vw');
         src={data.src}
         alt={data.alt ?? ''}
         title={data.title ?? null}
+        width={width}
+        height={height || undefined}
         sizes={resolvedSizes}
         fetchpriority={priority ? 'high' : undefined}
         loading={priority ? undefined : 'lazy'}
