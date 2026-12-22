@@ -34,12 +34,34 @@ const { width } = data;
 
 const height = data.height ?? Math.round(data.aspectRatio ? width / data.aspectRatio : 0);
 
+// This inline style is what sizes the image. The `width` and `height`
+// attributes of the `<img>` below are presentational hints: any CSS
+// declaration wins over them, so they change nothing while this style applies.
+// They size the image when the `style` attribute does not reach the browser,
+// for example with a Content Security Policy that blocks inline styles.
 const sizingStyle = {
   aspectRatio: `${width} / ${height}`,
   width: '100%',
   maxWidth: `${width}px`,
   height: 'auto',
 };
+
+const imgInlineStyle = { ...placeholderStyle, ...sizingStyle, ...imgStyle };
+
+// Astro leaves a declaration out of the `style` attribute when its value is
+// empty (`undefined`, `null` or a blank string).
+const isDeclared = (value: unknown) =>
+  typeof value === 'number' || (typeof value === 'string' && value.trim() !== '');
+
+// When `imgStyle` removes a sizing declaration with an empty value, that
+// property falls back to `auto`. A size attribute would take the place of that
+// `auto` and could stretch the image, so we leave the attributes out.
+const inlineStyleSizesImage =
+  isDeclared(imgInlineStyle.width) &&
+  isDeclared(imgInlineStyle.height) &&
+  isDeclared(imgInlineStyle.aspectRatio);
+
+const sizeAttributes = inlineStyleSizesImage ? { width, height: height || undefined } : {};
 
 // When no explicit `sizes` is given (neither via prop nor from the
 // `responsiveImage` query), let the browser pick the optimal `srcset`
@@ -70,16 +92,13 @@ const resolvedSizes = sizes ?? data.sizes ?? (priority ? null : 'auto, 100vw');
         src={data.src}
         alt={data.alt ?? ''}
         title={data.title ?? null}
+        {...sizeAttributes}
         sizes={resolvedSizes}
         fetchpriority={priority ? 'high' : undefined}
         loading={priority ? undefined : 'lazy'}
         referrerpolicy={referrerPolicy}
         class={imgClass}
-        style={{
-          ...placeholderStyle,
-          ...sizingStyle,
-          ...imgStyle,
-        }}
+        style={imgInlineStyle}
         data-testid="img"
       />
     )
