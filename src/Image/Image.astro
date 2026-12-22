@@ -46,6 +46,23 @@ const sizingStyle = {
   height: 'auto',
 };
 
+const imgInlineStyle = { ...placeholderStyle, ...sizingStyle, ...imgStyle };
+
+// Astro leaves a declaration out of the `style` attribute when its value is
+// empty (`undefined`, `null` or a blank string).
+const isDeclared = (value: unknown) =>
+  typeof value === 'number' || (typeof value === 'string' && value.trim() !== '');
+
+// When `imgStyle` removes a sizing declaration with an empty value, that
+// property falls back to `auto`. A size attribute would take the place of that
+// `auto` and could stretch the image, so we leave the attributes out.
+const inlineStyleSizesImage =
+  isDeclared(imgInlineStyle.width) &&
+  isDeclared(imgInlineStyle.height) &&
+  isDeclared(imgInlineStyle.aspectRatio);
+
+const sizeAttributes = inlineStyleSizesImage ? { width, height: height || undefined } : {};
+
 // When no explicit `sizes` is given (neither via prop nor from the
 // `responsiveImage` query), let the browser pick the optimal `srcset`
 // candidate from the image's actual rendered width via `sizes="auto"`.
@@ -75,18 +92,13 @@ const resolvedSizes = sizes ?? data.sizes ?? (priority ? null : 'auto, 100vw');
         src={data.src}
         alt={data.alt ?? ''}
         title={data.title ?? null}
-        width={width}
-        height={height || undefined}
+        {...sizeAttributes}
         sizes={resolvedSizes}
         fetchpriority={priority ? 'high' : undefined}
         loading={priority ? undefined : 'lazy'}
         referrerpolicy={referrerPolicy}
         class={imgClass}
-        style={{
-          ...placeholderStyle,
-          ...sizingStyle,
-          ...imgStyle,
-        }}
+        style={imgInlineStyle}
         data-testid="img"
       />
     )
