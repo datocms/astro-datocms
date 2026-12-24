@@ -14,6 +14,7 @@ Live reloads are great to get instant previews of your content while editing it 
 - [Installation](#installation)
 - [Reference](#reference)
 - [Initialization options](#initialization-options)
+- [Reading a public project without a token](#reading-a-public-project-without-a-token)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -55,6 +56,7 @@ const data = await executeQuery(query, { token: '<YOUR-API-TOKEN>' });
 | enabled            | boolean                                                                                    | :x:                | Whether the subscription has to be performed or not                                                                   | true                                 |
 | query              | string \| [`TypedDocumentNode`](https://github.com/dotansimha/graphql-typed-document-node) | :white_check_mark: | The GraphQL query to subscribe                                                                                        |                                      |
 | token              | string                                                                                     | :white_check_mark: | DatoCMS API token to use                                                                                              |                                      |
+| projectId          | string                                                                                     | :x:                | ID of a public project, to read it without a `token` (see [below](#reading-a-public-project-without-a-token))         |                                      |
 | variables          | Object                                                                                     | :x:                | GraphQL variables for the query                                                                                       |                                      |
 | includeDrafts      | boolean                                                                                    | :x:                | If true, draft records will be returned                                                                               |                                      |
 | excludeInvalid     | boolean                                                                                    | :x:                | If true, invalid records will be filtered out                                                                         |                                      |
@@ -66,3 +68,23 @@ const data = await executeQuery(query, { token: '<YOUR-API-TOKEN>' });
 | reconnectionPeriod | number                                                                                     | :x:                | In case of network errors, the period (in ms) to wait to reconnect                                                    | 1000                                 |
 | reloadDelayMs      | number                                                                                     | :x:                | Delay (in ms) before reloading the page after receiving an update. Multiple updates during the delay reset the timer. | 2000                                 |
 | baseUrl            | string                                                                                     | :x:                | The base URL to use to perform the query                                                                              | `https://graphql-listen.datocms.com` |
+
+## Reading a public project without a token
+
+A public project lets anyone read its published content. Give the ID of the
+project in `projectId`, and no `token`:
+
+```astro
+<QueryListener query={query} projectId="12345" />
+```
+
+Without a token:
+
+- the subscription receives only the published version of the records;
+- `includeDrafts` and `contentLink` are not available: TypeScript refuses them
+  when `token` is absent or possibly undefined, and at run time the server
+  refuses them.
+
+Every other subscription needs a `token`. TypeScript refuses props with no
+`token` and no `projectId`. At run time, with neither, the component sends no request and writes
+the error to the browser console.

@@ -57,6 +57,11 @@ const stringifiedQuery = typeof query === 'object' ? print(query) : query;
         onChannelError: (error) => {
           console.error('[QueryListener]', error);
         },
+      }).catch((error) => {
+        // The subscription did not start, for example because the props have
+        // no token and no project ID. Write the error to the console, as for
+        // a channel error.
+        console.error('[QueryListener]', error);
       });
     }
   }
