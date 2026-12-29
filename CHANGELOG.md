@@ -1,5 +1,26 @@
 # @datocms/astro
 
+## 0.8.0
+
+### Minor Changes
+
+- c2653b2: Keep the API token on your server, with the `channelCreationUrl` prop of `<QueryListener />`
+
+  Set `channelCreationUrl` to an endpoint of your website that calls
+  `createChannel()` of `datocms-listen` with the API token, and remove the `token`
+  prop. The endpoint serves visitors and editors in Draft Mode. See
+  [Keep the API token on your server](https://github.com/datocms/astro-datocms/blob/main/src/QueryListener/README.md#keep-the-api-token-on-your-server).
+
+  Pages that use a `token` work as before.
+
+### Patch Changes
+
+- c2653b2: Write to the console when the server refuses a subscription
+
+  When the server refused the request that starts a subscription, or a
+  reconnection, the page stopped updating with only an unhandled promise rejection
+  in the console. `<QueryListener />` now logs the error.
+
 ## 0.7.0
 
 ### Minor Changes
