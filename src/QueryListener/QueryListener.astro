@@ -13,7 +13,7 @@ const stringifiedQuery = typeof query === 'object' ? print(query) : query;
 </datocms-query-listener>
 
 <script>
-  import { subscribeToQuery as subscribeToQueryFn } from 'datocms-listen';
+  import type * as DatocmsListen from 'datocms-listen';
   import type { QueryListenerOptions } from './types';
 
   class QueryListener extends HTMLElement {
@@ -30,12 +30,12 @@ const stringifiedQuery = typeof query === 'object' ? print(query) : query;
 
       this.config = JSON.parse(this.dataset.config);
 
-      import('datocms-listen').then(({ subscribeToQuery }) => {
-        this.run(subscribeToQuery);
+      import('datocms-listen').then((datocmsListen) => {
+        this.run(datocmsListen);
       });
     }
 
-    run(subscribeToQuery: typeof subscribeToQueryFn) {
+    run({ subscribeToQuery, RequestRefusedError }: typeof DatocmsListen) {
       subscribeToQuery<unknown, unknown>({
         ...this.config,
         onUpdate: () => {
@@ -57,6 +57,19 @@ const stringifiedQuery = typeof query === 'object' ? print(query) : query;
         onChannelError: (error) => {
           console.error('[QueryListener]', error);
         },
+        onError: ({ data: error }) => {
+          // The server refused the first request or a reconnection, and the
+          // subscription stops. The other errors are temporary, or the `catch`
+          // below logs them.
+          if (error instanceof RequestRefusedError) {
+            console.error('[QueryListener]', error);
+          }
+        },
+      }).catch((error) => {
+        // The subscription did not start. `onError` logs a refused request.
+        if (!(error instanceof RequestRefusedError)) {
+          console.error('[QueryListener]', error);
+        }
       });
     }
   }

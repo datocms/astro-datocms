@@ -1,6 +1,6 @@
-import type { Options } from 'datocms-listen';
+import type { DistributiveOmit, Options } from 'datocms-listen';
 
-export type QueryListenerOptions<QueryResult, QueryVariables> = Omit<
+export type QueryListenerOptions<QueryResult, QueryVariables> = DistributiveOmit<
   Options<QueryResult, QueryVariables>,
   | 'onStatusChange'
   | 'onUpdate'
