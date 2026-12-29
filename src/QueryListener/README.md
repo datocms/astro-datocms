@@ -15,6 +15,7 @@ Live reloads are great to get instant previews of your content while editing it 
 - [Reference](#reference)
 - [Keep the API token on your server](#keep-the-api-token-on-your-server)
 - [Initialization options](#initialization-options)
+- [Read a public project with no token](#read-a-public-project-with-no-token)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -129,22 +130,33 @@ Some points to know about the endpoint:
 
 ## Initialization options
 
-| prop               | type                                                                                       | required                           | description                                                                                                           | default                              |
-| ------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| query              | string \| [`TypedDocumentNode`](https://github.com/dotansimha/graphql-typed-document-node) | :white_check_mark:                 | The GraphQL query to subscribe                                                                                        |                                      |
-| channelCreationUrl | string                                                                                     | unless `token` is set              | The URL of the [endpoint of your website](#keep-the-api-token-on-your-server) that creates the channel                |                                      |
-| token              | string                                                                                     | unless `channelCreationUrl` is set | DatoCMS API token to use. It is visible in the HTML of the page: see below                                            |                                      |
-| variables          | Object                                                                                     | :x:                                | GraphQL variables for the query                                                                                       |                                      |
-| includeDrafts      | boolean                                                                                    | :x:                                | If true, draft records will be returned                                                                               |                                      |
-| excludeInvalid     | boolean                                                                                    | :x:                                | If true, invalid records will be filtered out                                                                         |                                      |
-| environment        | string                                                                                     | :x:                                | The name of the DatoCMS environment where to perform the query (defaults to primary environment)                      |                                      |
-| contentLink        | `'v1'` \| `'vercel-v1'`                                                                    | :x:                                | If true, embed metadata that enable Content Link                                                                      |                                      |
-| baseEditingUrl     | string                                                                                     | :x:                                | The base URL of the DatoCMS project                                                                                   |                                      |
-| returnCacheTags    | boolean                                                                                    | :x:                                | If true, receive the Cache Tags associated with the query                                                             |                                      |
-| reconnectionPeriod | number                                                                                     | :x:                                | In case of network errors, the period (in ms) to wait to reconnect                                                    | 1000                                 |
-| reloadDelayMs      | number                                                                                     | :x:                                | Delay (in ms) before reloading the page after receiving an update. Multiple updates during the delay reset the timer. | 2000                                 |
-| baseUrl            | string                                                                                     | :x:                                | The base URL to use to perform the query                                                                              | `https://graphql-listen.datocms.com` |
+| prop               | type                                                                                       | required                                          | description                                                                                                           | default                              |
+| ------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| query              | string \| [`TypedDocumentNode`](https://github.com/dotansimha/graphql-typed-document-node) | :white_check_mark:                                | The GraphQL query to subscribe                                                                                        |                                      |
+| channelCreationUrl | string                                                                                     | unless `token` or `projectId` is set              | The URL of the [endpoint of your website](#keep-the-api-token-on-your-server) that creates the channel                |                                      |
+| token              | string                                                                                     | unless `channelCreationUrl` or `projectId` is set | DatoCMS API token to use. It is visible in the HTML of the page: see below                                            |                                      |
+| projectId          | string                                                                                     | unless `channelCreationUrl` or `token` is set     | ID of a [public project](#read-a-public-project-with-no-token), to read it with no `token`                            |                                      |
+| variables          | Object                                                                                     | :x:                                               | GraphQL variables for the query                                                                                       |                                      |
+| includeDrafts      | boolean                                                                                    | :x:                                               | If true, draft records will be returned                                                                               |                                      |
+| excludeInvalid     | boolean                                                                                    | :x:                                               | If true, invalid records will be filtered out                                                                         |                                      |
+| environment        | string                                                                                     | :x:                                               | The name of the DatoCMS environment where to perform the query (defaults to primary environment)                      |                                      |
+| contentLink        | `'v1'` \| `'vercel-v1'`                                                                    | :x:                                               | If true, embed metadata that enable Content Link                                                                      |                                      |
+| baseEditingUrl     | string                                                                                     | :x:                                               | The base URL of the DatoCMS project                                                                                   |                                      |
+| returnCacheTags    | boolean                                                                                    | :x:                                               | If true, receive the Cache Tags associated with the query                                                             |                                      |
+| reconnectionPeriod | number                                                                                     | :x:                                               | In case of network errors, the period (in ms) to wait to reconnect                                                    | 1000                                 |
+| reloadDelayMs      | number                                                                                     | :x:                                               | Delay (in ms) before reloading the page after receiving an update. Multiple updates during the delay reset the timer. | 2000                                 |
+| baseUrl            | string                                                                                     | :x:                                               | The base URL to use to perform the query                                                                              | `https://graphql-listen.datocms.com` |
 
-With `channelCreationUrl`, the component does not accept `includeDrafts`, `excludeInvalid`, `environment`, `contentLink`, `baseEditingUrl`, `returnCacheTags` and `baseUrl`: the endpoint sets the options.
+With `channelCreationUrl`, the component does not accept `token`, `projectId`, `includeDrafts`, `excludeInvalid`, `environment`, `contentLink`, `baseEditingUrl`, `returnCacheTags` and `baseUrl`: the endpoint chooses the project and sets the options.
 
 The component writes `token` in the HTML of the page, where anyone can read it. Use it only if your website has no server, and so cannot keep a token secret.
+
+## Read a public project with no token
+
+Anyone can read the published content of a public project. Give the ID of the project, and no `token`:
+
+```astro
+<QueryListener query={query} projectId="12345" />
+```
+
+`includeDrafts` and `contentLink` need a token. To use them, [keep the API token on your server](#keep-the-api-token-on-your-server).

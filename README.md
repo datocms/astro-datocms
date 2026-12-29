@@ -20,7 +20,6 @@ A set of TypeScript-ready components and utilities to work faster with [DatoCMS]
 - [Features](#features)
 - [Installation](#installation)
 - [Releasing (maintainers)](#releasing-maintainers)
-- [Trying a change before it's released](#trying-a-change-before-its-released)
 - [What is DatoCMS?](#what-is-datocms)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
